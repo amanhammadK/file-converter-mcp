@@ -1,12 +1,55 @@
-import{Server}from"@modelcontextprotocol/sdk/server/index.js";import{z}from"zod";import{convert,listFormats,detectFormat}from"./tools/converter.js";
-const s=new Server({name:"file-converter-mcp",version:"1.0.0"},{capabilities:{tools:{}}});
-s.setRequestHandler("tools/list",async()=>({tools:[
-{name:"convert",description:"Convert content between formats",inputSchema:{type:"object",properties:{input:{type:"string"},from:{type:"string"},to:{type:"string"}},required:["input","from","to"]}},
-{name:"detect",description:"Detect format of input",inputSchema:{type:"object",properties:{input:{type:"string"}},required:["input"]}},
-{name:"list_formats",description:"List supported formats",inputSchema:{type:"object",properties:{}}},
-]}));
-s.setRequestHandler("tools/call",async(req)=>{const{name:n,arguments:a}=req.params;
-if(n==="convert"){const{p}=z.object({input:z.string(),from:z.string(),to:z.string()}).parse(a);return{content:[{type:"text",text:await convert(p.input,p.from,p.to)}]}}
-if(n==="detect"){const{p}=z.object({input:z.string()}).parse(a);return{content:[{type:"text",text:detectFormat(p.input)}]}}
-if(n==="list_formats")return{content:[{type:"text",text:JSON.stringify(listFormats())}]};
-throw Error("Unknown tool")});export{server};
+import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+import { z } from "zod";
+import { convert, detect, listFormats } from "./tools/converter.js";
+
+export const server = new Server(
+  { name: "file-converter-mcp", version: "1.0.0" },
+  { capabilities: { tools: {} } }
+);
+
+server.setRequestHandler("list_tools", async () => ({
+  tools: [
+    {
+      name: "convert",
+      description: "Convert data between JSON, CSV, TSV, and YAML",
+      inputSchema: {
+        type: "object",
+        properties: {
+          input: { type: "string", description: "Input data as string" },
+          targetFormat: { type: "string", enum: ["json","csv","tsv","yaml"] },
+          delimiter: { type: "string", default: "," },
+          pretty: { type: "boolean", default: false },
+        },
+        required: ["input", "targetFormat"],
+      },
+    },
+    {
+      name: "detect",
+      description: "Detect the format of input data",
+      inputSchema: {
+        type: "object",
+        properties: { input: { type: "string" } },
+        required: ["input"],
+      },
+    },
+    {
+      name: "list_formats",
+      description: "List supported data formats",
+      inputSchema: { type: "object", properties: {} },
+    },
+  ],
+}));
+
+server.setRequestHandler("call_tool", async (request) => {
+  const { name, arguments: args } = request.params;
+  switch (name) {
+    case "convert":
+      return { content: [{ type: "text", text: JSON.stringify(await convert(args.input, args.targetFormat, { delimiter: args.delimiter, pretty: args.pretty }), null, 2) }] };
+    case "detect":
+      return { content: [{ type: "text", text: JSON.stringify(await detect(args.input), null, 2) }] };
+    case "list_formats":
+      return { content: [{ type: "text", text: JSON.stringify(await listFormats(), null, 2) }] };
+    default:
+      throw new Error("Unknown tool");
+  }
+});
