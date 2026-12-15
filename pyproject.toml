@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "file-converter-mcp"
+version = "0.1.0"
+description = "Sandboxed local structured-data converter MCP server and CLI across CSV, TSV, JSON, JSONL, Markdown tables, INI, and XML"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "Aman Hammad", email = "amanhammadk@gmail.com" },
+]
+keywords = [
+    "mcp",
+    "model-context-protocol",
+    "csv",
+    "tsv",
+    "json",
+    "jsonl",
+    "markdown",
+    "ini",
+    "xml",
+    "data-conversion",
+    "cli",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Utilities",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+fileconv-mcp = "fileconv_mcp.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/amanhammadK/file-converter-mcp"
+Repository = "https://github.com/amanhammadK/file-converter-mcp"
+Issues = "https://github.com/amanhammadK/file-converter-mcp/issues"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
